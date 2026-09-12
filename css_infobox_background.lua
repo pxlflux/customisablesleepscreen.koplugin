@@ -29,6 +29,13 @@ local function isCoverExcluded(ui, book_data)
     return false
 end
 
+-- True when the book's sections (book, chapter, its highlights) should be hidden
+-- too, i.e. the book is cover-excluded and the global option is switched on.
+local function isBookInfoHidden(ui, book_data)
+    if getSetting("EXCLUDED_HIDE_BOOK_INFO") ~= true then return false end
+    return isCoverExcluded(ui, book_data)
+end
+
 -- Blitbuffer lifetime tracking
 
 local _active_blitbuffers = {}
@@ -445,6 +452,7 @@ return {
     buildBackgroundWidget      = buildBackgroundWidget,
     buildDimmingLayer          = buildDimmingLayer,
     isCoverExcluded            = isCoverExcluded,
+    isBookInfoHidden           = isBookInfoHidden,
     COVER_EXCLUDE_KEY          = COVER_EXCLUDE_KEY,
     renderFileManagerBackground = renderFileManagerBackground,
     keepSleepBackground        = keepSleepBackground,

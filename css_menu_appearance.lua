@@ -15,6 +15,7 @@ local bg_mod = require("css_infobox_background")
 local h                        = require("css_menu_helpers")
 local getSetting               = h.getSetting
 local createToggleItem         = h.createToggleItem
+local createFlipNilOrFalseItem = h.createFlipNilOrFalseItem
 local createRadioItem          = h.createRadioItem
 local createColorMenuItem      = h.createColorMenuItem
 local createResetMenuItem      = h.createResetMenuItem
@@ -1010,7 +1011,7 @@ local function buildBackgroundMenu(ui)
             SETTINGS.BG_IMAGE_PATH,
             SETTINGS.BG_STRETCH, SETTINGS.BG_COVER_FILL_COLOR,
             SETTINGS.BG_SOLID_COLOR, SETTINGS.BG_COVER_ALIGN,
-            SETTINGS.EXCLUDED_COVER_BG_TYPE,
+            SETTINGS.EXCLUDED_COVER_BG_TYPE, SETTINGS.EXCLUDED_HIDE_BOOK_INFO,
         }),
         { text = _("Background type"),    sub_item_table = buildBackgroundTypeMenu(), help_text = _("Choose what appears behind the information box.") },
         {
@@ -1098,6 +1099,11 @@ local function buildBackgroundMenu(ui)
                         { text = _("Random image from folder"),           val = "folder"      },
                     }),
                 },
+                createFlipNilOrFalseItem(
+                    _("Also hide book sections when cover is excluded"),
+                    _("For any cover-excluded book, also hide the book and chapter sections, its highlights, and any KOReader message using book placeholders - leaving only sections that don't give the book away, such as reading time and battery. When off, only the cover is hidden."),
+                    SETTINGS.EXCLUDED_HIDE_BOOK_INFO
+                ),
             },
         },
     }
