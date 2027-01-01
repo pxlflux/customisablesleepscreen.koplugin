@@ -153,7 +153,7 @@ local function collectHighlightsFromBook(book_path, want_book_info, remaining)
             book_title = book_path:match("([^/]+)%.[^./]+$") or book_path:match("([^/]+)$")
         end
     end
-    doc_settings:close()
+    -- No doc_settings:close() here: it would write the file back, and we only read it.
 
     local highlights = {}
     for _, ann in pairs(annotations) do
@@ -220,6 +220,10 @@ local function collectAllBooksHighlights()
         all_books_pool_cache = buildAllBooksHighlightPool()
     end
     return all_books_pool_cache
+end
+
+local function resetHighlightPool()
+    all_books_pool_cache = nil
 end
 
 local function getRandomHighlight(ui, book_path_override)
@@ -518,6 +522,7 @@ return {
     truncateText         = truncateText,
     addQuotationMarks    = addQuotationMarks,
     getRandomHighlight   = getRandomHighlight,
+    resetHighlightPool   = resetHighlightPool,
     getChapterCount      = getChapterCount,
     collectBookData      = collectBookData,
     saveLastBookData     = saveLastBookData,

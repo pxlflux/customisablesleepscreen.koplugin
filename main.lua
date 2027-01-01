@@ -338,6 +338,7 @@ function CustomisableSleepScreen:init()
 
     self.onCloseDocument = function()
         self_ref:_cancelPeriodicExport()
+        self_ref:_refreshHighlightsIfChanged()
         if config.getSetting("EXPORT_TRIGGER_CLOSE") then
             pcall(function() self_ref:_exportCurrentBookData() end)
         end
@@ -433,7 +434,7 @@ function CustomisableSleepScreen:_exportCurrentBookData()
     if ui and ui.document then
         if ui.statistics and ui.statistics.id_curr_book then
             local avg_time_before = ui.statistics.avg_time
-            pcall(function() ui.statistics:insertDB(ui.statistics.id_curr_book) end)
+            pcall(function() ui.statistics:insertDB() end)
             ui.statistics.avg_time = avg_time_before
         end
 
@@ -499,7 +500,7 @@ function CustomisableSleepScreen:_onPowerOff()
         if ui and ui.document then
             if ui.statistics and ui.statistics.id_curr_book then
                 local avg_time_before = ui.statistics.avg_time
-                pcall(function() ui.statistics:insertDB(ui.statistics.id_curr_book) end)
+                pcall(function() ui.statistics:insertDB() end)
                 ui.statistics.avg_time = avg_time_before
             end
             local state     = ui.view and ui.view.state
@@ -646,8 +647,20 @@ function CustomisableSleepScreen:_schedulePeriodicExport()
     UIManager:scheduleIn(minutes * 60, self._periodic_export_action)
 end
 
+function CustomisableSleepScreen:onAnnotationsModified()
+    self._highlights_changed = true
+end
+
+-- Only call this once KOReader has saved the book: the highlights are read from disk.
+function CustomisableSleepScreen:_refreshHighlightsIfChanged()
+    if not self._highlights_changed then return end
+    self._highlights_changed = false
+    require("css_infobox_bookdata").resetHighlightPool()
+end
+
 function CustomisableSleepScreen:onSuspend()
     self:_cancelPeriodicExport()
+    self:_refreshHighlightsIfChanged()
     if config.getSetting("EXPORT_TRIGGER_SUSPEND") then
         pcall(function() self:_exportCurrentBookData() end)
     end
@@ -751,7 +764,7 @@ function CustomisableSleepScreen:_installScreensaverHook()
 
             if ui.statistics and ui.statistics.id_curr_book then
                 local avg_time_before = ui.statistics.avg_time
-                pcall(function() ui.statistics:insertDB(ui.statistics.id_curr_book) end)
+                pcall(function() ui.statistics:insertDB() end)
                 ui.statistics.avg_time = avg_time_before
             end
 
